@@ -31,7 +31,7 @@ enum Store {
 ///
 /// macOS gives ordinary apps an empty ARP table and no per-process traffic counters. Root still
 /// sees both, so the helper is a launchd job with no code of its own: every five seconds it runs
-/// the system `arp` and `nettop` tools and writes their output to two world-readable files.
+/// the system `arp` and `nettop` tools and writes their output to two files that only the installing user can read.
 /// Installing it asks for an administrator password.
 enum ARPHelper {
     static let label = "local.netscope.arp"
@@ -54,6 +54,9 @@ enum ARPHelper {
     /// The helper's latest address table, if it was written within the last minute.
     static func freshTable() -> String? { freshFile(outputPath, maxAge: 60)?.text }
 
+    /// The installing user's numeric id. The app runs as that user, so it can still read the files.
+    private static let ownerID = getuid()
+
     private static var plist: String {
         """
         <?xml version="1.0" encoding="UTF-8"?>
@@ -62,7 +65,7 @@ enum ARPHelper {
         <key>Label</key><string>\(label)</string>
         <key>ProgramArguments</key><array>
         <string>/bin/sh</string><string>-c</string>
-        <string>/usr/sbin/arp -an > '\(outputDir)/arp.tmp' &amp;&amp; /bin/mv -f '\(outputDir)/arp.tmp' '\(outputPath)'; /usr/bin/nettop -P -L 1 -x -J bytes_in,bytes_out > '\(outputDir)/nettop.tmp' &amp;&amp; /bin/mv -f '\(outputDir)/nettop.tmp' '\(nettopPath)'</string>
+        <string>umask 077; /usr/sbin/arp -an > '\(outputDir)/arp.tmp' &amp;&amp; /usr/sbin/chown \(ownerID) '\(outputDir)/arp.tmp' &amp;&amp; /bin/mv -f '\(outputDir)/arp.tmp' '\(outputPath)'; /usr/bin/nettop -P -L 1 -x -J bytes_in,bytes_out > '\(outputDir)/nettop.tmp' &amp;&amp; /usr/sbin/chown \(ownerID) '\(outputDir)/nettop.tmp' &amp;&amp; /bin/mv -f '\(outputDir)/nettop.tmp' '\(nettopPath)'</string>
         </array>
         <key>StartInterval</key><integer>5</integer>
         <key>RunAtLoad</key><true/>

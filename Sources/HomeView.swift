@@ -603,7 +603,7 @@ struct HelperCard: View {
                  : "macOS gives apps an empty address table and no per-app traffic counters, so devices show no MAC address or maker and the Activity page stays empty. A small system helper fixes both.")
                 .font(.system(size: 11.5)).foregroundStyle(Theme.dim)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("What it is: a launchd job running as root that executes Apple's own arp and nettop tools every 5 seconds and writes their output to \(ARPHelper.outputDir). No other code runs as root. The two files are readable by every app on this Mac.")
+            Text("What it is: a launchd job running as root that executes Apple's own arp and nettop tools every 5 seconds and writes their output to \(ARPHelper.outputDir). No other code runs as root. The two files are readable only by your user account.")
                 .font(.system(size: 10.5)).foregroundStyle(Theme.faint)
                 .fixedSize(horizontal: false, vertical: true)
             if let e = lan.helperError {
